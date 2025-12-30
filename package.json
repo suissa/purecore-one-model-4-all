@@ -1,0 +1,27 @@
+{
+  "name": "@purecore/one-model-4-all",
+  "version": "1.0.0",
+  "description": "Universal Model Generator for Node.js ORMs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest"
+  },
+  "keywords": [
+    "orm",
+    "universal",
+    "model",
+    "mongoose",
+    "prisma",
+    "typeorm",
+    "drizzle"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+}
