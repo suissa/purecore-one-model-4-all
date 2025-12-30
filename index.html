@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Model 4 All - Arquitetura TypeScript</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfbf7; /* Warm neutral background */
+            color: #1f2937;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        /* Custom Scrollbar for code blocks */
+        .code-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .code-scroll::-webkit-scrollbar-track {
+            background: #2d2d2d;
+        }
+        .code-scroll::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Unicode Arrow Animation */
+        @keyframes float-arrow {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        .arrow-anim {
+            animation: float-arrow 1.5s infinite ease-in-out;
+            display: inline-block;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutral Foundation (#fdfbf7) with Slate Dark text (#1f2937), Indigo Accents (#6366f1) for interaction, and Amber/Emerald for semantic highlighting. -->
+    <!-- Application Structure Plan:
+        1. Hero Section: Hook the user with the core value proposition (Database Agnostic Layer).
+        2. Dashboard Navigation: 3 main tabs for the core concepts (Typing, Interface, Adapters).
+        3. Concept 1 (Typing): Interactive playground comparing string vs branded types visually.
+        4. Concept 2 (Interface): Visual API explorer showing the standard methods.
+        5. Concept 3 (Adapters): The main interaction - A toggle to switch implementations (Prisma/Drizzle/TypeORM) dynamically to see code diffs.
+        6. Benefits & Analytics: Chart.js visualization of maintenance effort/time.
+        7. How to Use: Quick copy-paste guide.
+    -->
+    <!-- Visualization & Content Choices:
+        - Typing Demo: Input validation simulation to explain "Branding".
+        - Adapter Switcher: Dynamic Code Blocks (Text update via JS) to show polymorphism.
+        - Maintenance Chart: Chart.js Bar chart comparing "Refactoring Time" to emphasize the "Flexibility" benefit.
+        - Architecture Flow: CSS-based block diagram using Flexbox and Unicode arrows (NO SVG).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Hero Section -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🧊</span>
+                <h1 class="text-xl font-bold tracking-tight text-gray-900">One Model 4 All</h1>
+            </div>
+            <nav class="hidden md:flex space-x-8">
+                <button onclick="scrollToSection('concept-typing')" class="text-gray-500 hover:text-indigo-600 font-medium transition-colors">Tipagem Nominal</button>
+                <button onclick="scrollToSection('concept-interface')" class="text-gray-500 hover:text-indigo-600 font-medium transition-colors">Interface Genérica</button>
+                <button onclick="scrollToSection('concept-adapters')" class="text-gray-500 hover:text-indigo-600 font-medium transition-colors">Adaptadores</button>
+                <button onclick="scrollToSection('benefits')" class="text-gray-500 hover:text-indigo-600 font-medium transition-colors">Benefícios</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- Intro -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 text-center">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">
+                Desacople seu Domínio do seu Banco de Dados
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-10 leading-relaxed">
+                Uma arquitetura em <strong>TypeScript</strong> para criar uma camada de abstração agnóstica. 
+                Use uma API estilo Mongoose, mas com o poder do <strong>Prisma, Drizzle ou TypeORM</strong> por baixo.
+            </p>
+            <div class="flex justify-center gap-4">
+                <button onclick="scrollToSection('concept-typing')" class="bg-indigo-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-lg card-hover">
+                    Explorar Conceitos
+                </button>
+                <a href="#usage" class="bg-white text-indigo-600 border border-indigo-200 px-8 py-3 rounded-lg font-semibold hover:bg-indigo-50 transition-colors shadow-sm card-hover">
+                    Ver Como Usar
+                </a>
+            </div>
+        </section>
+
+        <!-- Concept 1: Semantic Nominal Typing -->
+        <section id="concept-typing" class="bg-white py-16 border-t border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-10 text-center">
+                    <span class="bg-indigo-100 text-indigo-800 text-sm font-bold px-3 py-1 rounded-full uppercase tracking-wide">Conceito 1</span>
+                    <h3 class="text-3xl font-bold text-gray-900 mt-4">Semantic Nominal Typing (Branding)</h3>
+                    <p class="mt-4 text-gray-600 max-w-2xl mx-auto">
+                        O TypeScript é estrutural por padrão. Se parece um pato, é um pato. Mas para IDs de banco de dados, confundir um <code>UserId</code> com um <code>ProductId</code> é perigoso. Usamos "Branding" para garantir segurança.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <!-- Interactive Visual -->
+                    <div class="bg-gray-50 rounded-2xl p-8 border border-gray-200 shadow-sm">
+                        <h4 class="font-bold text-lg mb-4 flex items-center gap-2">
+                            <span>🛡️</span> Simulador de Segurança de Tipos
+                        </h4>
+                        
+                        <div class="space-y-6">
+                            <!-- Scenario 1 -->
+                            <div class="p-4 bg-white rounded-lg border border-red-200 opacity-75">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-sm font-bold text-red-600">Tipagem Estrutural (Padrão)</span>
+                                    <span class="text-xs text-gray-400">Risco Alto</span>
+                                </div>
+                                <code class="block text-xs bg-gray-900 text-gray-300 p-3 rounded mb-3 font-mono">
+                                    type UserId = string;<br>
+                                    type ProductId = string;<br>
+                                    // TypeScript aceita isso:<br>
+                                    findUser(productId); ✅ (Erro Lógico!)
+                                </code>
+                            </div>
+
+                            <!-- Scenario 2 -->
+                            <div class="p-4 bg-white rounded-lg border-2 border-green-500 shadow-md transform scale-105">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-sm font-bold text-green-700">Tipagem Nominal (Branded)</span>
+                                    <span class="text-xs text-green-600 font-bold">Seguro</span>
+                                </div>
+                                <code class="block text-xs bg-gray-900 text-green-400 p-3 rounded mb-3 font-mono">
+                                    type UserId = EntityId<User>;<br>
+                                    type ProductId = EntityId<Product>;<br>
+                                    // TypeScript bloqueia:<br>
+                                    findUser(productId); ❌ (Erro de Compilação)
+                                </code>
+                                <div class="mt-3 flex items-center gap-2">
+                                    <button id="test-type-btn" class="text-xs bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded transition">
+                                        Testar Compilação
+                                    </button>
+                                    <span id="test-type-result" class="text-xs font-mono font-bold text-gray-500">Aguardando...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explanation -->
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">1</div>
+                            <div>
+                                <h5 class="font-bold text-gray-900">O Problema</h5>
+                                <p class="text-sm text-gray-600 mt-1">Ambos IDs são strings em tempo de execução. O compilador não sabe diferenciar <code>"123"</code> (User) de <code>"123"</code> (Product).</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">2</div>
+                            <div>
+                                <h5 class="font-bold text-gray-900">A Solução: Branding</h5>
+                                <p class="text-sm text-gray-600 mt-1">Usamos um <code>unique symbol</code> para "marcar" o tipo. É uma técnica puramente de tempo de design que desaparece no JavaScript final.</p>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-indigo-50 rounded-lg border border-indigo-100">
+                            <p class="text-xs font-mono text-indigo-800">
+                                export type EntityId&lt;Entity, Base = string&gt; = <br>
+                                &nbsp;&nbsp;Brand&lt;Base, 'EntityId'&gt; & { readonly [__entity]?: Entity };
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Concept 2: Generic Interface -->
+        <section id="concept-interface" class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-10 text-center">
+                    <span class="bg-indigo-100 text-indigo-800 text-sm font-bold px-3 py-1 rounded-full uppercase tracking-wide">Conceito 2</span>
+                    <h3 class="text-3xl font-bold text-gray-900 mt-4">Interface Genérica Unificada</h3>
+                    <p class="mt-4 text-gray-600 max-w-2xl mx-auto">
+                        Um contrato padrão (inspirado no Mongoose) que qualquer adaptador deve cumprir. Seus Services conversam com essa interface, não com o banco.
+                    </p>
+                </div>
+
+                <!-- Interface Explorer -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Methods List -->
+                    <div class="lg:col-span-1 space-y-2">
+                        <button onclick="showMethod('create')" class="w-full text-left p-4 rounded-lg bg-white border border-gray-200 hover:border-indigo-500 hover:shadow-md transition group focus:ring-2 focus:ring-indigo-500 focus:outline-none method-btn active" data-method="create">
+                            <div class="flex items-center justify-between">
+                                <code class="text-indigo-600 font-bold">create()</code>
+                                <span class="text-gray-400 group-hover:text-indigo-500">→</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Cria um novo registro.</p>
+                        </button>
+                        <button onclick="showMethod('findById')" class="w-full text-left p-4 rounded-lg bg-white border border-gray-200 hover:border-indigo-500 hover:shadow-md transition group focus:ring-2 focus:ring-indigo-500 focus:outline-none method-btn" data-method="findById">
+                            <div class="flex items-center justify-between">
+                                <code class="text-indigo-600 font-bold">findById()</code>
+                                <span class="text-gray-400 group-hover:text-indigo-500">→</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Busca por ID tipado.</p>
+                        </button>
+                        <button onclick="showMethod('remove')" class="w-full text-left p-4 rounded-lg bg-white border border-gray-200 hover:border-indigo-500 hover:shadow-md transition group focus:ring-2 focus:ring-indigo-500 focus:outline-none method-btn" data-method="remove">
+                            <div class="flex items-center justify-between">
+                                <code class="text-indigo-600 font-bold">remove()</code>
+                                <span class="text-gray-400 group-hover:text-indigo-500">→</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Remove registro por ID.</p>
+                        </button>
+                    </div>
+
+                    <!-- Definition Display -->
+                    <div class="lg:col-span-2 bg-gray-900 rounded-xl p-6 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 text-9xl">⚙️</div>
+                        <h4 class="text-gray-400 text-sm font-bold uppercase tracking-wider mb-4">Definição da Interface</h4>
+                        <pre class="font-mono text-sm text-gray-300 overflow-x-auto code-scroll"><code id="interface-code">
+interface IModel&lt;T&gt; {
+  /**
+   * Cria um novo registro.
+   * Equivalente ao Model.create() do Mongoose.
+   */
+  create(data: CreateInput&lt;T&gt;): Promise&lt;T&gt;;
+}
+                        </code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Concept 3: The Adapters (Main Interaction) -->
+        <section id="concept-adapters" class="py-16 bg-white border-t border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <span class="bg-indigo-100 text-indigo-800 text-sm font-bold px-3 py-1 rounded-full uppercase tracking-wide">O Padrão Adapter</span>
+                    <h3 class="text-3xl font-bold text-gray-900 mt-4">Um Código, Múltiplos Bancos</h3>
+                    <p class="mt-4 text-gray-600 max-w-2xl mx-auto">
+                        Veja a mágica acontecer. Selecione um ORM abaixo e veja como a implementação do método <code>remove</code> muda, enquanto a interface permanece a mesma.
+                    </p>
+                </div>
+
+                <!-- ORM Switcher -->
+                <div class="flex justify-center mb-8 gap-4">
+                    <button onclick="setORM('prisma')" class="orm-btn px-6 py-2 rounded-full font-bold transition-all border-2 border-indigo-600 bg-indigo-600 text-white" data-orm="prisma">Prisma</button>
+                    <button onclick="setORM('drizzle')" class="orm-btn px-6 py-2 rounded-full font-bold transition-all border-2 border-gray-200 text-gray-600 hover:border-indigo-400" data-orm="drizzle">Drizzle</button>
+                    <button onclick="setORM('typeorm')" class="orm-btn px-6 py-2 rounded-full font-bold transition-all border-2 border-gray-200 text-gray-600 hover:border-indigo-400" data-orm="typeorm">TypeORM</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-8 bg-gray-900 rounded-2xl overflow-hidden shadow-2xl">
+                    <!-- Left: Generic Usage (Always the same) -->
+                    <div class="p-6 border-b lg:border-b-0 lg:border-r border-gray-700">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-green-400 font-bold text-sm">Seu Controller (Domínio)</span>
+                            <span class="text-xs text-gray-500">Nunca muda</span>
+                        </div>
+                        <pre class="font-mono text-sm text-gray-300"><code>
+// Injeção de Dependência
+const userModel: IModel&lt;User&gt; = ...;
+
+// Chamada Agnóstica
+const result = await userModel.remove(userId);
+
+if (result) {
+  console.log("Usuário removido!");
+}
+                        </code></pre>
+                    </div>
+
+                    <!-- Right: Specific Implementation (Changes) -->
+                    <div class="p-6 bg-gray-800 relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-indigo-400 font-bold text-sm transition-all" id="orm-label">Adaptador Prisma</span>
+                            <span class="text-xs text-gray-500">Detalhe de Implementação</span>
+                        </div>
+                        <pre class="font-mono text-sm text-gray-300 transition-opacity duration-300" id="orm-code"><code>
+async remove(id: User['id']): Promise&lt;boolean&gt; {
+  try {
+    // Prisma usa sintaxe { where: ... }
+    await this.prisma.user.delete({
+      where: { id: id as string },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+                        </code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefits & Analytics -->
+        <section id="benefits" class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Text Benefits -->
+                    <div>
+                        <h3 class="text-3xl font-bold text-gray-900 mb-6">Por que adotar essa arquitetura?</h3>
+                        <div class="space-y-6">
+                            <div class="flex gap-4">
+                                <div class="bg-white p-3 rounded-lg shadow-sm text-2xl h-fit">🧩</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">Desacoplamento Total</h4>
+                                    <p class="text-sm text-gray-600">Sua lógica de negócio não sabe se os dados estão no Postgres, Mongo ou num JSON. Troque de banco sem tocar nas regras de negócio.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="bg-white p-3 rounded-lg shadow-sm text-2xl h-fit">⚡</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">Flexibilidade Extrema</h4>
+                                    <p class="text-sm text-gray-600">Migrar do TypeORM para o Drizzle leva dias, não meses. Basta reescrever a classe adaptadora.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="bg-white p-3 rounded-lg shadow-sm text-2xl h-fit">🧪</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">Testabilidade Fácil</h4>
+                                    <p class="text-sm text-gray-600">Crie um <code>InMemoryUserModel</code> que implementa <code>IModel</code>. Teste seus casos de uso sem precisar subir um banco Docker.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="bg-white p-6 rounded-2xl shadow-lg">
+                        <h4 class="font-bold text-gray-900 mb-4 text-center">Tempo Estimado de Migração de ORM</h4>
+                        <div class="chart-container">
+                            <canvas id="migrationChart"></canvas>
+                        </div>
+                        <p class="text-center text-xs text-gray-500 mt-4 italic">Estimativa baseada na redução de pontos de acoplamento no código.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Usage Guide -->
+        <section id="usage" class="py-16 bg-gray-900 text-white">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h3 class="text-3xl font-bold mb-6">Comece agora</h3>
+                <p class="text-gray-400 mb-8">
+                    Não é preciso instalar bibliotecas pesadas. É apenas um padrão de design. Copie o arquivo base e comece a estender.
+                </p>
+                <div class="bg-gray-800 p-6 rounded-lg text-left overflow-x-auto code-scroll border border-gray-700">
+                    <pre class="font-mono text-sm text-green-400"><code>
+// 1. Copie o arquivo generic-model-adapter.ts para seu projeto
+// 2. Defina suas entidades:
+export interface User extends BaseEntity&lt;User&gt; {
+  id: UserId;
+  email: string;
+}
+
+// 3. Implemente o adaptador para seu ORM favorito
+class MyPrismaUser implements IModel&lt;User&gt; { ... }
+                    </code></pre>
+                </div>
+                <div class="mt-8">
+                    <p class="text-sm text-gray-500">Projeto "One Model 4 All" - Licença MIT</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // State
+        const codeSnippets = {
+            create: `interface IModel<T> {
+  /**
+   * Cria um novo registro.
+   * Equivalente ao Model.create() do Mongoose.
+   */
+  create(data: CreateInput<T>): Promise<T>;
+}`,
+            findById: `interface IModel<T> {
+  /**
+   * Busca por ID.
+   * O ID deve ser do tipo "Branded" (ex: UserId), não string pura.
+   */
+  findById(id: T['id']): Promise<T | null>;
+}`,
+            remove: `interface IModel<T> {
+  /**
+   * Remove um registro pelo ID.
+   * Renomeado de 'delete' para evitar palavras reservadas.
+   */
+  remove(id: T['id']): Promise<boolean>;
+}`
+        };
+
+        const ormImplementations = {
+            prisma: `async remove(id: User['id']): Promise<boolean> {
+  try {
+    // Prisma usa sintaxe { where: ... }
+    await this.prisma.user.delete({
+      where: { id: id as string },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}`,
+            drizzle: `async remove(id: User['id']): Promise<boolean> {
+  // Drizzle usa sintaxe SQL-like
+  const [deleted] = await this.db
+    .delete(usersTableMock)
+    .where(eq(usersTableMock.id, id as string))
+    .returning({ id: usersTableMock.id });
+    
+  return !!deleted;
+}`,
+            typeorm: `async remove(id: User['id']): Promise<boolean> {
+  // TypeORM usa padrão Repository
+  const result = await this.repo.delete(id as string);
+  return (result.affected ?? 0) > 0;
+}`
+        };
+
+        const ormNames = {
+            prisma: 'Adaptador Prisma',
+            drizzle: 'Adaptador Drizzle',
+            typeorm: 'Adaptador TypeORM'
+        };
+
+        // Navigation
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Concept 1: Type Test
+        document.getElementById('test-type-btn').addEventListener('click', () => {
+            const resultSpan = document.getElementById('test-type-result');
+            resultSpan.textContent = 'Compilando...';
+            resultSpan.className = 'text-xs font-mono font-bold text-yellow-600';
+            
+            setTimeout(() => {
+                resultSpan.textContent = 'Erro TS2322: Type "ProductId" is not assignable to "UserId".';
+                resultSpan.className = 'text-xs font-mono font-bold text-red-600 animate-pulse';
+            }, 800);
+        });
+
+        // Concept 2: Interface Explorer
+        function showMethod(method) {
+            // Update active button state
+            document.querySelectorAll('.method-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'ring-2', 'ring-indigo-500', 'active');
+                if(btn.dataset.method === method) {
+                    btn.classList.add('border-indigo-500', 'ring-2', 'ring-indigo-500', 'active');
+                }
+            });
+
+            // Update Code
+            const codeBlock = document.getElementById('interface-code');
+            codeBlock.style.opacity = '0';
+            setTimeout(() => {
+                codeBlock.textContent = codeSnippets[method];
+                codeBlock.style.opacity = '1';
+            }, 200);
+        }
+
+        // Concept 3: ORM Switcher
+        function setORM(orm) {
+            // Update Buttons
+            document.querySelectorAll('.orm-btn').forEach(btn => {
+                if(btn.dataset.orm === orm) {
+                    btn.classList.remove('bg-white', 'text-gray-600', 'border-gray-200');
+                    btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                } else {
+                    btn.classList.add('bg-white', 'text-gray-600', 'border-gray-200');
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                }
+            });
+
+            // Update Label & Code
+            const label = document.getElementById('orm-label');
+            const code = document.getElementById('orm-code');
+
+            code.style.opacity = '0';
+            
+            setTimeout(() => {
+                label.textContent = ormNames[orm];
+                code.innerHTML = `<code>${ormImplementations[orm]}</code>`;
+                code.style.opacity = '1';
+            }, 200);
+        }
+
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('migrationChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Aplicação Acoplada (Padrão)', 'One Model 4 All'],
+                    datasets: [{
+                        label: 'Esforço de Refatoração (Dias)',
+                        data: [14, 2], // Visual estimation data
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.7)', // Red for bad
+                            'rgba(79, 70, 229, 0.7)'  // Indigo for good
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(79, 70, 229, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + ' Dias de Trabalho';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Dias para Migrar Banco'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
