@@ -13,6 +13,10 @@ export * from "./adapters/drizzle-adapter";
 // Advanced Adapters (Hiper-Personalizados)
 export * from "./adapters/drizzle-adapter-advanced";
 export * from "./adapters/typeorm-adapter-advanced";
+export * from "./adapters/prisma-adapter-advanced";
 
 // Native Utilities (Zero Dependencies)
 export * as utils from "./utils";
+
+// Prisma Schema → JSON Schema Generator
+export * as prismaSchemaGenerator from "./utils/prisma-schema-generator";

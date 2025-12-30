@@ -1,5 +1,5 @@
 {
-  "name": "@purecore/one-model-4-all",
+  "name": "@suissa/one-model-4-all",
   "version": "1.1.0",
   "description": "Universal Model Generator for Node.js ORMs with Mongoose-like API",
   "main": "dist/index.js",
@@ -47,6 +47,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/purecore/one-model-4-all"
+    "url": "https://github.com/suissa/purecore-one-model-4-all"
   }
 }

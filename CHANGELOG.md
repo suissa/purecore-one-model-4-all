@@ -34,6 +34,26 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Hooks de lifecycle completos
   - Cache de queries compiladas
 
+- **Prisma Adapter Avançado** (`prisma-adapter-advanced.ts`)
+
+  - Mesma API do DrizzleAdapter para Prisma ORM
+  - Query Builder com lazy evaluation
+  - Operadores MongoDB convertidos para Prisma WHERE
+  - Aggregation Pipeline estilo MongoDB
+  - Transactions com $transaction automático
+  - Bulk Operations otimizadas
+  - Hooks de lifecycle completos
+
+- **Prisma Schema → JSON Schema Generator** (`prisma-schema-generator.ts`)
+
+  - Parser nativo de schema.prisma para AST
+  - Conversão para JSON Schema (draft-07)
+  - Compatível com OpenAPI 3.0
+  - Suporte a enums, relações, tipos nullable
+  - Gera CreateInput e UpdateInput automáticos
+  - CLI para uso via terminal
+  - Zero dependências externas
+
 - **Interface Estendida** (`interfaces-extended.ts`)
 
   - `IModelExtended<T>` - Interface completa com todos os métodos
