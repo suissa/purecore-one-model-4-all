@@ -34,8 +34,10 @@
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "drizzle-orm": "^0.45.1",
     "drizzle-kit": "^0.31.8",
+    "drizzle-orm": "^0.45.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.28",
     "typescript": "^5.0.0"
   },
   "engines": {
