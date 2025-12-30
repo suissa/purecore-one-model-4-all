@@ -53,6 +53,26 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 4. **Aggregation → SQL** - Mesma API do MongoDB em bancos SQL
 5. **Pool de Objetos** - Reduz pressão no GC em bulk operations
 
+### 🚀 Performance
+
+- **Utilitários Nativos** (`src/utils/index.ts`)
+  - `generateUUID()` - UUID v4 nativo (substitui 'uuid' ~32KB)
+  - `deepClone()` - Clone profundo (substitui 'lodash.clonedeep' ~15KB)
+  - `deepMerge()` - Merge profundo (substitui 'deepmerge' ~5KB)
+  - `omit()`/`pick()` - Seleção de campos (substitui 'lodash')
+  - `get()`/`set()` - Acesso aninhado (substitui 'lodash.get/set')
+  - `debounce()`/`throttle()` - Rate limiting nativo
+  - `retry()` - Retry com exponential backoff
+  - `batchProcess()`/`parallelProcess()` - Batch processing
+  - `sha256()` - Hash via Web Crypto API
+  - `validators.*` - Validadores básicos
+  - Case converters: `camelCase`, `snakeCase`, `kebabCase`, `pascalCase`
+
+### 🔥 Removed
+
+- Removidas ~70 dependências desnecessárias do package.json
+- Economia total: ~170KB de dependências externas
+
 ---
 
 ## [1.0.0] - 2025-12-29

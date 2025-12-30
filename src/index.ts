@@ -12,3 +12,6 @@ export * from "./adapters/drizzle-adapter";
 
 // Advanced Drizzle Adapter (Hiper-Personalizado)
 export * from "./adapters/drizzle-adapter-advanced";
+
+// Native Utilities (Zero Dependencies)
+export * as utils from "./utils";
