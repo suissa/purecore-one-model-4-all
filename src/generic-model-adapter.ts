@@ -2,7 +2,7 @@
  * ------------------------------------------------------------------
  * 1. SISTEMA DE TIPAGEM NOMINAL (SEMANTIC NOMINAL TYPING)
  * ------------------------------------------------------------------
- * O TypeScript é estrutural por padrão. Para simular tipagem nominal 
+ * O TypeScript é estrutural por padrão. Para simular tipagem nominal
  * (onde Id<User> != Id<Post>), usamos "Branding".
  */
 
@@ -13,8 +13,10 @@ declare const __entity: unique symbol;
 export type Brand<T, Label extends string> = T & { readonly [__brand]: Label };
 
 // O tipo ID genérico que carrega a semântica da Entidade
-export type EntityId<Entity, BaseType extends string | number = string> = 
-  Brand<BaseType, 'EntityId'> & { readonly [__entity]?: Entity };
+export type EntityId<Entity, BaseType extends string | number = string> = Brand<
+  BaseType,
+  "EntityId"
+> & { readonly [__entity]?: Entity };
 
 /**
  * ------------------------------------------------------------------
@@ -30,9 +32,9 @@ export interface BaseEntity<T = any> {
 }
 
 // Utilitário para remover campos gerados automaticamente na criação
-export type CreateInput<T> = Omit<T, 'id' | 'createdAt' | 'updatedAt'>;
+export type CreateInput<T> = Omit<T, "id" | "createdAt" | "updatedAt">;
 // Utilitário para atualizações parciais
-export type UpdateInput<T> = Partial<Omit<T, 'id' | 'createdAt' | 'updatedAt'>>;
+export type UpdateInput<T> = Partial<Omit<T, "id" | "createdAt" | "updatedAt">>;
 
 export interface IModel<T extends BaseEntity<T>> {
   /**
@@ -45,7 +47,7 @@ export interface IModel<T extends BaseEntity<T>> {
    * Busca por ID.
    * Equivalente ao Model.findById() do Mongoose.
    */
-  findById(id: T['id']): Promise<T | null>;
+  findById(id: T["id"]): Promise<T | null>;
 
   /**
    * Busca um único registro baseado em filtros.
@@ -63,13 +65,13 @@ export interface IModel<T extends BaseEntity<T>> {
    * Atualiza um registro pelo ID.
    * Adaptado para retornar a nova versão (como { new: true } do Mongoose).
    */
-  updateOne(id: T['id'], data: UpdateInput<T>): Promise<T | null>;
+  updateOne(id: T["id"], data: UpdateInput<T>): Promise<T | null>;
 
   /**
    * Remove um registro pelo ID.
    * Retorna true se deletou, false se não encontrou.
    */
-  remove(id: T['id']): Promise<boolean>;
+  remove(id: T["id"]): Promise<boolean>;
 }
 
 /**
@@ -85,7 +87,7 @@ export interface User extends BaseEntity<User> {
   id: UserId;
   email: string;
   name: string;
-  role: 'ADMIN' | 'USER';
+  role: "ADMIN" | "USER";
 }
 
 /**
@@ -103,7 +105,7 @@ type PrismaClientMock = {
     findMany: (args: any) => Promise<any[]>;
     update: (args: any) => Promise<any>;
     delete: (args: any) => Promise<any>;
-  }
+  };
 };
 
 export class PrismaUserModel implements IModel<User> {
@@ -116,7 +118,7 @@ export class PrismaUserModel implements IModel<User> {
     return this.mapToDomain(created);
   }
 
-  async findById(id: User['id']): Promise<User | null> {
+  async findById(id: User["id"]): Promise<User | null> {
     const found = await this.prisma.user.findUnique({
       where: { id: id as string }, // Cast necessário para remover o brand ao enviar pro DB
     });
@@ -137,7 +139,10 @@ export class PrismaUserModel implements IModel<User> {
     return users.map(this.mapToDomain);
   }
 
-  async updateOne(id: User['id'], data: UpdateInput<User>): Promise<User | null> {
+  async updateOne(
+    id: User["id"],
+    data: UpdateInput<User>
+  ): Promise<User | null> {
     try {
       const updated = await this.prisma.user.update({
         where: { id: id as string },
@@ -149,7 +154,7 @@ export class PrismaUserModel implements IModel<User> {
     }
   }
 
-  async remove(id: User['id']): Promise<boolean> {
+  async remove(id: User["id"]): Promise<boolean> {
     try {
       await this.prisma.user.delete({
         where: { id: id as string },
@@ -164,7 +169,7 @@ export class PrismaUserModel implements IModel<User> {
   private mapToDomain(raw: any): User {
     return {
       ...raw,
-      id: raw.id as User['id'], // Branding aplicado aqui
+      id: raw.id as User["id"], // Branding aplicado aqui
     };
   }
 }
@@ -176,7 +181,7 @@ export class PrismaUserModel implements IModel<User> {
  */
 
 // Mock dos tipos do Drizzle
-type DrizzleDbMock = any; 
+type DrizzleDbMock = any;
 const usersTableMock = {} as any; // Tabela do schema definition
 const eq = (a: any, b: any) => ({} as any); // Operador
 
@@ -185,16 +190,19 @@ export class DrizzleUserModel implements IModel<User> {
 
   async create(data: CreateInput<User>): Promise<User> {
     // Drizzle insert retorna array, pegamos o primeiro
-    const [inserted] = await this.db.insert(usersTableMock).values(data).returning();
+    const [inserted] = await this.db
+      .insert(usersTableMock)
+      .values(data)
+      .returning();
     return this.mapToDomain(inserted);
   }
 
-  async findById(id: User['id']): Promise<User | null> {
+  async findById(id: User["id"]): Promise<User | null> {
     const [found] = await this.db
       .select()
       .from(usersTableMock)
       .where(eq(usersTableMock.id, id as string));
-    
+
     return found ? this.mapToDomain(found) : null;
   }
 
@@ -202,10 +210,10 @@ export class DrizzleUserModel implements IModel<User> {
     // Nota: Drizzle precisa de construção dinâmica de queries para filtros genéricos
     // Simplificado aqui para fins de demonstração
     const query = this.db.select().from(usersTableMock);
-    
+
     // Lógica fictícia de aplicar filtros where
     // Object.entries(filter).forEach(([k, v]) => query.where(eq(usersTableMock[k], v)))
-    
+
     const [found] = await query;
     return found ? this.mapToDomain(found) : null;
   }
@@ -215,27 +223,30 @@ export class DrizzleUserModel implements IModel<User> {
     return result.map((r: any) => this.mapToDomain(r));
   }
 
-  async updateOne(id: User['id'], data: UpdateInput<User>): Promise<User | null> {
+  async updateOne(
+    id: User["id"],
+    data: UpdateInput<User>
+  ): Promise<User | null> {
     const [updated] = await this.db
       .update(usersTableMock)
       .set(data)
       .where(eq(usersTableMock.id, id as string))
       .returning();
-    
+
     return updated ? this.mapToDomain(updated) : null;
   }
 
-  async remove(id: User['id']): Promise<boolean> {
+  async remove(id: User["id"]): Promise<boolean> {
     const [deleted] = await this.db
       .delete(usersTableMock)
       .where(eq(usersTableMock.id, id as string))
       .returning({ id: usersTableMock.id });
-      
+
     return !!deleted;
   }
 
   private mapToDomain(raw: any): User {
-    return { ...raw, id: raw.id as User['id'] };
+    return { ...raw, id: raw.id as User["id"] };
   }
 }
 
@@ -262,7 +273,7 @@ export class TypeOrmUserModel implements IModel<User> {
     return this.mapToDomain(saved);
   }
 
-  async findById(id: User['id']): Promise<User | null> {
+  async findById(id: User["id"]): Promise<User | null> {
     const found = await this.repo.findOneBy({ id: id as string });
     return found ? this.mapToDomain(found) : null;
   }
@@ -277,7 +288,10 @@ export class TypeOrmUserModel implements IModel<User> {
     return found.map((f: any) => this.mapToDomain(f));
   }
 
-  async updateOne(id: User['id'], data: UpdateInput<User>): Promise<User | null> {
+  async updateOne(
+    id: User["id"],
+    data: UpdateInput<User>
+  ): Promise<User | null> {
     // TypeORM update é complexo para retornar o objeto atualizado numa query só
     // Abordagem segura: carregar, mergear e salvar
     const existing = await this.repo.findOneBy({ id: id as string });
@@ -288,13 +302,13 @@ export class TypeOrmUserModel implements IModel<User> {
     return this.mapToDomain(saved);
   }
 
-  async remove(id: User['id']): Promise<boolean> {
+  async remove(id: User["id"]): Promise<boolean> {
     const result = await this.repo.delete(id as string);
     return (result.affected ?? 0) > 0;
   }
 
   private mapToDomain(raw: any): User {
-    return { ...raw, id: raw.id as User['id'] };
+    return { ...raw, id: raw.id as User["id"] };
   }
 }
 
@@ -310,9 +324,9 @@ async function main() {
 
   // 1. Criar
   const newUser = await userModel.create({
-    name: 'João da Silva',
-    email: 'joao@email.com',
-    role: 'USER'
+    name: "João da Silva",
+    email: "joao@email.com",
+    role: "USER",
   });
 
   // 2. O ID retornado é tipado nominalmente como UserId
@@ -320,13 +334,13 @@ async function main() {
 
   // 3. Tentar passar uma string pura dá erro de compilação (simulado abaixo)
   // userModel.findById('123'); // ERRO: Argument of type 'string' is not assignable to type 'UserId'
-  
+
   // 4. Passar o ID correto funciona
   const user = await userModel.findById(myId);
 
   // 5. Exemplo de outro tipo nominal para provar a segurança
   type ProductId = EntityId<{ name: string }, string>;
-  const pid = '123' as unknown as ProductId;
+  const pid = "123" as unknown as ProductId;
 
   // userModel.findById(pid); // ERRO: Type 'ProductId' is not assignable to type 'UserId'.
-}]
+}
