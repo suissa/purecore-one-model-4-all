@@ -33,9 +33,11 @@
     }
   },
   "devDependencies": {
+    "@prisma/client": "^7.2.0",
     "@types/node": "^20.0.0",
     "drizzle-kit": "^0.31.8",
     "drizzle-orm": "^0.45.1",
+    "prisma": "^7.2.0",
     "reflect-metadata": "^0.2.2",
     "typeorm": "^0.3.28",
     "typescript": "^5.0.0"
