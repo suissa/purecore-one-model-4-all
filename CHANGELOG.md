@@ -23,6 +23,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Suporte a populate/relations
   - Cache de operadores compilados para performance
 
+- **TypeORM Adapter Avançado** (`typeorm-adapter-advanced.ts`)
+
+  - Mesma API do DrizzleAdapter para TypeORM
+  - Query Builder com lazy evaluation
+  - Operadores MongoDB convertidos para TypeORM QueryBuilder
+  - Aggregation Pipeline estilo MongoDB
+  - Transactions com QueryRunner e auto-rollback
+  - Bulk Operations em batches configuráveis
+  - Hooks de lifecycle completos
+  - Cache de queries compiladas
+
 - **Interface Estendida** (`interfaces-extended.ts`)
 
   - `IModelExtended<T>` - Interface completa com todos os métodos
@@ -52,6 +63,26 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 3. **Transaction Scope Automático** - Impossível esquecer commit/rollback
 4. **Aggregation → SQL** - Mesma API do MongoDB em bancos SQL
 5. **Pool de Objetos** - Reduz pressão no GC em bulk operations
+
+### 🚀 Performance
+
+- **Utilitários Nativos** (`src/utils/index.ts`)
+  - `generateUUID()` - UUID v4 nativo (substitui 'uuid' ~32KB)
+  - `deepClone()` - Clone profundo (substitui 'lodash.clonedeep' ~15KB)
+  - `deepMerge()` - Merge profundo (substitui 'deepmerge' ~5KB)
+  - `omit()`/`pick()` - Seleção de campos (substitui 'lodash')
+  - `get()`/`set()` - Acesso aninhado (substitui 'lodash.get/set')
+  - `debounce()`/`throttle()` - Rate limiting nativo
+  - `retry()` - Retry com exponential backoff
+  - `batchProcess()`/`parallelProcess()` - Batch processing
+  - `sha256()` - Hash via Web Crypto API
+  - `validators.*` - Validadores básicos
+  - Case converters: `camelCase`, `snakeCase`, `kebabCase`, `pascalCase`
+
+### 🔥 Removed
+
+- Removidas ~70 dependências desnecessárias do package.json
+- Economia total: ~170KB de dependências externas
 
 ---
 
