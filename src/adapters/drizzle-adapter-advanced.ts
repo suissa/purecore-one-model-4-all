@@ -1790,27 +1790,3 @@ export function createDrizzleAdapter<T extends BaseEntity<T>>(
 ): DrizzleAdapterAdvanced<T> {
   return new DrizzleAdapterAdvanced<T>(config);
 }
-
-// ============================================================================
-// RE-EXPORTS
-// ============================================================================
-
-export type {
-  FilterQuery,
-  QueryOptions,
-  UpdateOptions,
-  DeleteOptions,
-  UpdateResult,
-  DeleteResult,
-  BulkWriteOperation,
-  BulkWriteResult,
-  TransactionSession,
-  TransactionOptions,
-  AggregationStage,
-  PopulateOptions,
-  SortQuery,
-  ProjectionType,
-  ComparisonOperator,
-  IModelExtended,
-  IQueryBuilder,
-} from "../core/interfaces-extended";
