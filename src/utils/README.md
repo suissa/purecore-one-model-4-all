@@ -110,6 +110,22 @@ utils.kebabCase("helloWorld"); // 'hello-world'
 utils.pascalCase("hello_world"); // 'HelloWorld'
 ```
 
+### Prisma Schema Generator
+
+Converte arquivos `.prisma` em JSON Schema padrão.
+
+```typescript
+import { prismaSchemaGenerator } from "@purecore/one-model-4-all";
+
+const jsonSchema = prismaSchemaGenerator.prismaToJSONSchema(
+  myPrismaSchemaContent,
+  {
+    title: "User Schema",
+    openApiCompatible: true,
+  }
+);
+```
+
 ## Comparação com Libs Externas
 
 | Funcionalidade | Lib Externa              | Nossa Implementação       |
