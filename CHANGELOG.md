@@ -23,6 +23,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Suporte a populate/relations
   - Cache de operadores compilados para performance
 
+- **TypeORM Adapter Avançado** (`typeorm-adapter-advanced.ts`)
+
+  - Mesma API do DrizzleAdapter para TypeORM
+  - Query Builder com lazy evaluation
+  - Operadores MongoDB convertidos para TypeORM QueryBuilder
+  - Aggregation Pipeline estilo MongoDB
+  - Transactions com QueryRunner e auto-rollback
+  - Bulk Operations em batches configuráveis
+  - Hooks de lifecycle completos
+  - Cache de queries compiladas
+
 - **Interface Estendida** (`interfaces-extended.ts`)
 
   - `IModelExtended<T>` - Interface completa com todos os métodos
